@@ -27,10 +27,16 @@
       <a href="#pulse">帧时间</a>
       <a href="#method">口径</a>
     </nav>
-    <button class="btn btn-copy" type="button" data-copy-report>
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>复制战报</span>
-    </button>
+    <div class="header-actions">
+      <button class="btn btn-sound" id="sound-toggle" type="button" aria-pressed="true" data-state="on" aria-label="切换页面音效" title="切换页面音效">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="sound-label">音效开</span>
+      </button>
+      <button class="btn btn-copy" type="button" data-copy-report>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>复制战报</span>
+      </button>
+    </div>
   </header>
 
   <main id="top">
@@ -45,6 +51,14 @@
           <div class="hero-actions">
             <a class="btn btn-primary" href="#duel">逐场景对线 <span aria-hidden="true">↓</span></a>
             <a class="btn btn-ghost" href="#reply">看评论区反例</a>
+          </div>
+          <div class="sfx-board" aria-label="反应音效">
+            <span class="sfx-label">反应音效</span>
+            <button class="sfx-btn" type="button" data-sfx="laugh" aria-label="播放音效：哈哈哈"><span class="sfx-play" aria-hidden="true">▶</span>哈哈哈</button>
+            <button class="sfx-btn" type="button" data-sfx="bigLaugh" aria-label="播放音效：大笑"><span class="sfx-play" aria-hidden="true">▶</span>大笑</button>
+            <button class="sfx-btn" type="button" data-sfx="wow" aria-label="播放音效：wow!"><span class="sfx-play" aria-hidden="true">▶</span>wow!</button>
+            <button class="sfx-btn" type="button" data-sfx="ohmy" aria-label="播放音效：哎呦我去"><span class="sfx-play" aria-hidden="true">▶</span>哎呦我去</button>
+            <button class="sfx-btn" type="button" data-sfx="shiqianjia" aria-label="播放音效：师欠佳"><span class="sfx-play" aria-hidden="true">▶</span>师欠佳</button>
           </div>
           <dl class="hero-facts">
             <div><dt>捕获</dt><dd><strong>11</strong><span>份 CapFrameX</span></dd></div>

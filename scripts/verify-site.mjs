@@ -125,6 +125,8 @@ try {
     spotImages: document.querySelectorAll('.spot-frame img').length,
     receiptImages: document.querySelectorAll('.shot-card img').length,
     featureGap: Boolean(document.querySelector('.feature-gap')),
+    soundToggle: Boolean(document.querySelector('#sound-toggle')),
+    sfxButtons: document.querySelectorAll('.sfx-btn').length,
     chartPaths: document.querySelectorAll('#frame-chart path.chart-series-path').length,
     reportLength: document.querySelector('#report-preview')?.textContent.length,
     bodyScrollHeight: document.body.scrollHeight,
@@ -245,6 +247,27 @@ try {
   await cdp.screenshot('mobile-spot');
   await cdp.scrollTo('#method');
   await cdp.screenshot('mobile-method');
+
+  const soundTest = await cdp.evaluate(`(() => {
+    const toggle = document.querySelector('#sound-toggle');
+    const label = toggle?.querySelector('.sound-label');
+    const before = { state: toggle?.dataset.state, label: label?.textContent };
+    toggle?.click();
+    const off = { state: toggle?.dataset.state, label: label?.textContent };
+    toggle?.click();
+    const on = { state: toggle?.dataset.state, label: label?.textContent };
+    const laughButton = document.querySelector('[data-sfx="laugh"]');
+    laughButton?.click();
+    return {
+      before,
+      off,
+      on,
+      playing: laughButton?.classList.contains('is-playing'),
+      audioCount: document.querySelectorAll('audio').length,
+    };
+  })()`);
+  console.log('SOUND_TEST', JSON.stringify(soundTest));
+  await sleep(900);
 
   console.log('ERRORS', JSON.stringify(errors));
   console.log('DONE', OUT);

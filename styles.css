@@ -266,6 +266,39 @@ button {
   color: var(--ink);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+.btn-sound {
+  gap: 7px;
+  padding: 9px 12px;
+  border-color: var(--line-strong);
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  box-shadow: none;
+}
+
+.btn-sound:hover {
+  border-color: var(--blue-line);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+.btn-sound[data-state="off"] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.btn-sound[data-state="off"] svg {
+  opacity: 0.45;
+}
+
 .btn-copy {
   flex: none;
   padding: 9px 14px;
@@ -458,6 +491,59 @@ button {
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 28px;
+}
+
+.sfx-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.sfx-label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sfx-btn:hover {
+  border-color: var(--blue-line);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+.sfx-btn.is-playing {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+}
+
+.sfx-play {
+  color: currentColor;
+  font-size: 7px;
+  opacity: 0.7;
 }
 
 .hero-facts {
@@ -2719,6 +2805,22 @@ button {
 @media (max-width: 760px) {
   .wrap {
     width: calc(100% - 32px);
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .btn-sound {
+    padding: 9px 10px;
+  }
+
+  .btn-sound .sound-label {
+    display: none;
+  }
+
+  .sfx-board {
+    gap: 6px;
   }
 
   .site-header {

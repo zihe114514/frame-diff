@@ -717,6 +717,201 @@
     showToast.timer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
   }
 
+  /* ---------------- Sound ---------------- */
+
+  const SFX = {
+    laugh: { src: 'assets/sounds/laugh.mp3', volume: 0.55 },
+    bigLaugh: { src: 'assets/sounds/big-laugh.mp3', volume: 0.55 },
+    wow: { src: 'assets/sounds/wow.mp3', volume: 0.6 },
+    ohmy: { src: 'assets/sounds/oh-my.mp3', volume: 0.7 },
+    shiqianjia: { src: 'assets/sounds/shiqianjia.mp3', volume: 0.65 },
+  };
+  const SECTION_SFX = {
+    verdict: 'laugh',
+    duel: 'ohmy',
+    matrix: 'shiqianjia',
+    extra: 'wow',
+    reply: 'bigLaugh',
+    spot: 'shiqianjia',
+    pulse: 'ohmy',
+    roast: 'bigLaugh',
+  };
+  const SFX_STORAGE_KEY = 'frame-diff-sfx';
+  const sfxAudios = new Map();
+  let sfxEnabled = true;
+  let audioUnlocked = false;
+  let lastSfxAt = 0;
+  let pendingSectionSfx = null;
+
+  function saveSfxPreference(enabled) {
+    try {
+      localStorage.setItem(SFX_STORAGE_KEY, enabled ? 'on' : 'off');
+    } catch (error) {
+      // 本地文件或隐私模式下忽略存储失败
+    }
+  }
+
+  function readSfxPreference() {
+    try {
+      return localStorage.getItem(SFX_STORAGE_KEY) !== 'off';
+    } catch (error) {
+      return true;
+    }
+  }
+
+  function getSfxAudio(name) {
+    if (!SFX[name]) return null;
+    let audio = sfxAudios.get(name);
+    if (!audio) {
+      audio = new Audio(SFX[name].src);
+      audio.preload = 'auto';
+      audio.volume = SFX[name].volume;
+      audio.addEventListener('ended', () => {
+        const button = $(`[data-sfx="${name}"]`);
+        if (button) button.classList.remove('is-playing');
+      });
+      sfxAudios.set(name, audio);
+    }
+    return audio;
+  }
+
+  function updateSoundUi() {
+    const toggle = $('#sound-toggle');
+    if (!toggle) return;
+    toggle.dataset.state = sfxEnabled ? 'on' : 'off';
+    toggle.setAttribute('aria-pressed', String(sfxEnabled));
+    const label = $('.sound-label', toggle);
+    if (label) label.textContent = sfxEnabled ? '音效开' : '已静音';
+    toggle.title = sfxEnabled ? '点击关闭页面音效' : '点击开启页面音效';
+  }
+
+  function stopAllSfx() {
+    for (const audio of sfxAudios.values()) {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch (error) {
+        // 忽略未加载完成的音频
+      }
+    }
+    $$('.sfx-btn.is-playing').forEach((button) => button.classList.remove('is-playing'));
+  }
+
+  function setSfxEnabled(enabled) {
+    sfxEnabled = enabled;
+    saveSfxPreference(enabled);
+    if (!enabled) {
+      pendingSectionSfx = null;
+      stopAllSfx();
+    }
+    updateSoundUi();
+  }
+
+  function playSfx(name, { manual = false } = {}) {
+    if (!SFX[name]) return false;
+    if (!sfxEnabled) {
+      if (!manual) return false;
+      setSfxEnabled(true);
+    }
+    const now = performance.now();
+    if (!manual && now - lastSfxAt < 650) return false;
+    if (!manual && !audioUnlocked) return false;
+    lastSfxAt = now;
+    audioUnlocked = true;
+    for (const [key, audio] of sfxAudios) {
+      if (key !== name) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (error) {
+          // 忽略未加载完成的音频
+        }
+      }
+    }
+    const audio = getSfxAudio(name);
+    if (!audio) return false;
+    try {
+      audio.currentTime = 0;
+      audio.volume = SFX[name].volume;
+      const promise = audio.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    } catch (error) {
+      return false;
+    }
+    const button = $(`[data-sfx="${name}"]`);
+    if (manual && button) {
+      button.classList.add('is-playing');
+      clearTimeout(button._sfxTimer);
+      button._sfxTimer = setTimeout(() => button.classList.remove('is-playing'), 900);
+    }
+    return true;
+  }
+
+  function unlockSfxAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    if (pendingSectionSfx && sfxEnabled) {
+      const name = pendingSectionSfx;
+      pendingSectionSfx = null;
+      playSfx(name);
+    }
+  }
+
+  function setupSound() {
+    sfxEnabled = readSfxPreference();
+    updateSoundUi();
+    for (const name of Object.keys(SFX)) getSfxAudio(name);
+
+    const toggle = $('#sound-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const next = !sfxEnabled;
+        setSfxEnabled(next);
+        audioUnlocked = true;
+        if (next) {
+          playSfx('wow', { manual: true });
+          showToast('音效已开启');
+        } else {
+          showToast('音效已关闭');
+        }
+      });
+    }
+
+    $$('.sfx-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        audioUnlocked = true;
+        playSfx(button.dataset.sfx, { manual: true });
+      });
+    });
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+      window.addEventListener(eventName, unlockSfxAudio, { passive: true, capture: true });
+    });
+
+    const sections = Object.keys(SECTION_SFX)
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (!('IntersectionObserver' in window) || !sections.length) return;
+
+    const played = new Set();
+    const sfxObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        if (played.has(id)) return;
+        played.add(id);
+        const name = SECTION_SFX[id];
+        if (!name || !sfxEnabled) return;
+        if (!audioUnlocked) {
+          pendingSectionSfx = name;
+          return;
+        }
+        playSfx(name);
+      });
+    }, { threshold: 0, rootMargin: '-18% 0px -64% 0px' });
+    sections.forEach((section) => sfxObserver.observe(section));
+  }
+
   function setupCopyButtons(reportText) {
     $$('[data-copy-report]').forEach((button) => {
       const original = button.innerHTML;
@@ -759,6 +954,7 @@
     $('#footer-frames').textContent = fmtInt(DATA.meta.totals.frames);
     setupCopyButtons(reportText);
     setupReplyCopy(replyText);
+    setupSound();
 
     $('#scenario-tabs').addEventListener('click', (event) => {
       const button = event.target.closest('[data-scenario]');
