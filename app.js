@@ -734,6 +734,7 @@
     reply: 'bigLaugh',
     spot: 'shiqianjia',
     pulse: 'ohmy',
+    method: 'shiqianjia',
     roast: 'bigLaugh',
   };
   const SFX_STORAGE_KEY = 'frame-diff-sfx';
@@ -742,6 +743,76 @@
   let audioUnlocked = false;
   let lastSfxAt = 0;
   let pendingSectionSfx = null;
+  let ambientContext = null;
+  const BGM_TRACK = 'assets/sounds/music.mp3';
+  const BGM_VOLUME = 0.28;
+  let bgmAudio = null;
+
+  function getAmbientContext() {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    try {
+      if (!ambientContext) ambientContext = new AudioCtor();
+      if (ambientContext.state === 'suspended') ambientContext.resume().catch(() => {});
+      return ambientContext;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function ensureBgmAudio() {
+    if (!bgmAudio) {
+      bgmAudio = new Audio(BGM_TRACK);
+      bgmAudio.preload = 'auto';
+      bgmAudio.loop = true;
+      bgmAudio.volume = BGM_VOLUME;
+    }
+    return bgmAudio;
+  }
+
+  function startAmbient() {
+    if (!sfxEnabled || !audioUnlocked) return;
+    const audio = ensureBgmAudio();
+    if (!audio.paused) return;
+    try {
+      audio.volume = BGM_VOLUME;
+      const promise = audio.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    } catch (error) {
+      // 音频设备不可用时静默降级
+    }
+  }
+
+  function stopAmbient() {
+    if (!bgmAudio) return;
+    try {
+      bgmAudio.pause();
+    } catch (error) {
+      // 忽略未加载完成的音频
+    }
+  }
+
+  function playUiClick() {
+    if (!sfxEnabled || !audioUnlocked) return;
+    const context = getAmbientContext();
+    if (!context) return;
+    try {
+      const now = context.currentTime;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(760, now);
+      oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.032, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.09);
+    } catch (error) {
+      // 音频设备不可用时静默降级
+    }
+  }
 
   function saveSfxPreference(enabled) {
     try {
@@ -803,6 +874,9 @@
     if (!enabled) {
       pendingSectionSfx = null;
       stopAllSfx();
+      stopAmbient();
+    } else if (audioUnlocked) {
+      startAmbient();
     }
     updateSoundUi();
   }
@@ -818,6 +892,7 @@
     if (!manual && !audioUnlocked) return false;
     lastSfxAt = now;
     audioUnlocked = true;
+    startAmbient();
     for (const [key, audio] of sfxAudios) {
       if (key !== name) {
         try {
@@ -850,6 +925,7 @@
   function unlockSfxAudio() {
     if (audioUnlocked) return;
     audioUnlocked = true;
+    if (sfxEnabled) startAmbient();
     if (pendingSectionSfx && sfxEnabled) {
       const name = pendingSectionSfx;
       pendingSectionSfx = null;
@@ -859,8 +935,10 @@
 
   function setupSound() {
     sfxEnabled = readSfxPreference();
+    pendingSectionSfx = sfxEnabled ? 'wow' : null;
     updateSoundUi();
     for (const name of Object.keys(SFX)) getSfxAudio(name);
+    ensureBgmAudio().load();
 
     const toggle = $('#sound-toggle');
     if (toggle) {
@@ -869,6 +947,7 @@
         setSfxEnabled(next);
         audioUnlocked = true;
         if (next) {
+          startAmbient();
           playSfx('wow', { manual: true });
           showToast('音效已开启');
         } else {
@@ -887,6 +966,14 @@
     ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
       window.addEventListener(eventName, unlockSfxAudio, { passive: true, capture: true });
     });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('button, a, summary, .switch, .series-toggle');
+      if (!target || target.matches('[data-sfx]')) return;
+      if (!sfxEnabled) return;
+      audioUnlocked = true;
+      playUiClick();
+    }, true);
 
     const sections = Object.keys(SECTION_SFX)
       .map((id) => document.getElementById(id))
