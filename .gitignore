@@ -1,0 +1,12 @@
+# 本地公开记录克隆，不随站点发布
+research/dango-repo/
+
+# 本地验收截图与临时输出
+verification/
+
+# 系统 / 编辑器 / 依赖
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+node_modules/

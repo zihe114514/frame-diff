@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="MuoniumPlayer vs Dango 性能实测：11 份 CapFrameX 原始捕获，118,530 帧。Vulkan 全功能稳定后 504.4 对 124.0，平均帧 4.07 倍。">
+  <title>帧差 · MuoniumPlayer vs Dango 性能实测</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#verdict">跳到正文</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="帧差首页">
+      <span class="brand-mark" aria-hidden="true"><img src="assets/logo.svg" alt="" width="38" height="38"></span>
+      <span class="brand-text"><strong>帧差</strong><small>FRAME DIFF</small></span>
+    </a>
+    <nav class="main-nav" aria-label="页面导航">
+      <a href="#verdict">结论</a>
+      <a href="#duel">对线</a>
+      <a href="#matrix">全矩阵</a>
+      <a href="#reply">反例</a>
+      <a href="#spot">找不同</a>
+      <a href="#pulse">帧时间</a>
+      <a href="#method">口径</a>
+    </nav>
+    <button class="btn btn-copy" type="button" data-copy-report>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>复制战报</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> 11 份 CapFrameX · 118,530 帧 · 30 秒实捕</div>
+          <p class="hero-overline">MINECRAFT 26.3 · FABRIC · 稳定后标准样本</p>
+          <h1 id="hero-title">Vulkan 全功能<br><span class="hero-score"><span class="hero-em">504.4</span><small>vs</small><span class="hero-dango">124.0</span></span><br><span class="hero-tail">4.07 倍。Dango，别装了。</span></h1>
+          <p class="hero-lead">同一台 i7-10750H + GTX 1650，同一天各跑 30 秒。MuoniumPlayer 稳定后 <strong class="text-mu">504.4 FPS</strong>，Dango <strong class="text-dango">124.0 FPS</strong>。差的不是 10%、20%，是 <strong>306.7%</strong>——平均帧 4.07 倍。Dango 先别聊优化，解释这 <strong>380.4 帧</strong>去哪了——这不是优化，是掉线。</p>
+          <p class="hero-sub">测试备注：Mu 全功能 = Automix + 随身分轨 + Skija GUI + 自研 shader，不是 Dango 的轻装“全功能”能碰瓷的。稳定后标准样本，30 秒原始捕获，不剪片段，不挑时长；Dango 想喊冤，先交同条件原始 JSON。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#duel">逐场景对线 <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="#reply">看评论区反例</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>捕获</dt><dd><strong>11</strong><span>份 CapFrameX</span></dd></div>
+            <div><dt>样本</dt><dd><strong id="hero-frames">118,530</strong><span>帧原始数据</span></dd></div>
+            <div><dt>场景</dt><dd><strong>4</strong><span>标准对照</span></dd></div>
+            <div><dt>主胜负</dt><dd><strong>4 : 0</strong><span>Mu : Dango · 平均帧</span></dd></div>
+          </dl>
+        </div>
+
+        <aside class="hero-card" aria-label="Vulkan 全功能稳定后核心对比">
+          <div class="card-topline">
+            <span class="chip chip-mu">标准样本</span>
+            <span class="mono">VULKAN · 全功能 · 稳定后</span>
+          </div>
+          <div class="hero-card-head">
+            <div>
+              <p class="kicker">平均帧</p>
+              <div class="hero-ratio"><span id="hero-ratio">4.07×</span><small>Mu / Dango</small></div>
+            </div>
+            <div class="stamp" aria-hidden="true">
+              <span>帧差</span>
+              <strong>MU 胜</strong>
+              <small>VULKAN 全功能</small>
+            </div>
+          </div>
+          <div class="hero-bars" id="hero-bars" aria-label="平均帧对比条形图"></div>
+          <div class="hero-mini">
+            <div>
+              <span>1% Low</span>
+              <strong><b id="hero-l1-mu">160.3</b><i>vs</i><em id="hero-l1-dango">79.7</em></strong>
+              <small id="hero-l1-ratio">×2.01</small>
+            </div>
+            <div>
+              <span>0.1% Low</span>
+              <strong><b id="hero-l01-mu">111.7</b><i>vs</i><em id="hero-l01-dango">51.2</em></strong>
+              <small id="hero-l01-ratio">×2.18</small>
+            </div>
+            <div>
+              <span>P99 帧时间</span>
+              <strong><b id="hero-p99-mu">5.55</b><i>vs</i><em id="hero-p99-dango">11.23</em></strong>
+              <small>ms · 越低越好</small>
+            </div>
+          </div>
+          <div class="hero-card-foot">
+            <span id="hero-delta">Mu 领先 Dango +306.7%</span>
+            <span>原版 Vulkan <b id="hero-vanilla-avg">540.6</b> FPS</span>
+          </div>
+          <p class="hero-card-note">原版只当尺子；这张卡只审 Dango 的 124.0，嘴硬不加帧。</p>
+        </aside>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="wrap noscript">本页图表需要 JavaScript 从 <code>data/benchmarks.js</code> 渲染；原始捕获 JSON 位于本目录，可直接打开。</div>
+    </noscript>
+
+    <section id="verdict" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">01 / VERDICT</p>
+            <h2>先看结论：<span>平均帧 4 : 0，Dango 一局没赢。</span></h2>
+          </div>
+          <p class="section-lead">4 个标准场景，Mu 平均帧全胜；Vulkan 仅 HUD 511.9 对 127.6（4.01 倍），Vulkan 全功能稳定后 504.4 对 124.0（4.07 倍）。MC 先看平均帧——Dango 连这一项都交不出 1 局。</p>
+        </div>
+        <div id="verdict-grid" class="verdict-grid"></div>
+        <div class="roast-strip reveal" id="size-strip"></div>
+
+        <div class="feature-gap reveal">
+          <div class="feature-gap-head">
+            <div>
+              <p class="section-kicker">FULL FEATURE GAP</p>
+              <h3>“全功能”这三个字，Dango 碰不了。</h3>
+            </div>
+            <p>Mu 的全功能是 Automix + 随身分轨 + Skija GUI + 自研 shader 一起上；Dango 的“全功能”里，这些条目根本不存在。</p>
+          </div>
+          <div class="feature-gap-grid">
+            <article class="feature-card feature-mu">
+              <span class="feature-tag">MuoniumPlayer · 32.41 MB</span>
+              <h4>全套全功能</h4>
+              <ul>
+                <li>Automix 无缝切歌</li>
+                <li>随身分轨 / 多音轨</li>
+                <li>Skija GUI + 自研 shader（8 GLSL core + 11 SkSL）</li>
+                <li>8 个音源（3.0.0 jar 元数据）</li>
+              </ul>
+            </article>
+            <article class="feature-card feature-dango">
+              <span class="feature-tag">Dango · 4.24 MB</span>
+              <h4>轻装“全功能”</h4>
+              <ul>
+                <li>没有 Automix</li>
+                <li>没有随身分轨 / 人声分离</li>
+                <li>没有 Skija</li>
+                <li>只有 11 个 GLSL 界面 shader + VulkanBridge</li>
+              </ul>
+            </article>
+          </div>
+          <p class="feature-gap-note">Dango 测试 jar 与公开 main 对 <code>automix / skija / demucs / spleeter / 分轨 / 人声分离 / stem separation</code> 检索 0 命中。Mu 体量 32.41 MB 对 Dango 4.24 MB；全功能稳定后 <strong>504.4 对 124.0</strong>，平均帧 <strong>4.07 倍</strong>。功能不在一个量级，帧数只是顺手补刀；Dango 的“优化好”在这张表上找不到落点。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="duel" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">02 / HEAD-TO-HEAD</p>
+            <h2>随便挑一格，<span>Dango 都输。</span></h2>
+          </div>
+          <p class="section-lead">4 个场景 × 3 个核心指标逐格对照；原版只作参考，不参与 Mu / Dango 胜负。数据全摆，Dango 平均帧一局都拿不到——4.07 倍是代差，不是误差。</p>
+        </div>
+
+        <div class="duel-controls reveal">
+          <div class="control-row">
+            <span class="control-label">场景</span>
+            <div id="scenario-tabs" class="tab-group" role="group" aria-label="选择对比场景"></div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">指标</span>
+            <div id="metric-tabs" class="tab-group" role="group" aria-label="选择对比指标"></div>
+          </div>
+        </div>
+
+        <div id="duel-content" class="duel-panel reveal"></div>
+      </div>
+    </section>
+
+    <section id="matrix" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">03 / FULL MATRIX</p>
+            <h2>全矩阵：<span>Dango 想挑刺？先赢一局。</span></h2>
+          </div>
+          <p class="section-lead">平均帧、1% Low、0.1% Low、P99、最慢帧、长帧全摊开。蓝点只标平均帧胜者；其余指标原样列数值，Dango 想翻案，先找出一格平均帧赢的。Vulkan 全功能标准样本取稳定后 504.4。</p>
+        </div>
+
+        <div class="matrix-toolbar reveal">
+          <div class="legend">
+            <span><i class="legend-dot legend-best"></i> 蓝点 = 平均帧胜者</span>
+            <span><i class="legend-dot legend-ref"></i> 原版参考，不参与胜负</span>
+            <span><i class="legend-dot legend-mu"></i> MuoniumPlayer</span>
+            <span><i class="legend-dot legend-dango"></i> Dango</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-vanilla" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>显示原版参考</span>
+          </label>
+        </div>
+
+        <div class="table-scroll reveal">
+          <table class="matrix-table" id="matrix-table">
+            <caption class="sr-only">MuoniumPlayer、Dango 与香草原版在四个标准场景下的性能指标</caption>
+            <thead>
+              <tr>
+                <th scope="col">场景</th>
+                <th scope="col">选手</th>
+                <th scope="col">平均帧</th>
+                <th scope="col">1% Low</th>
+                <th scope="col">0.1% Low</th>
+                <th scope="col">P99</th>
+                <th scope="col">最慢帧</th>
+                <th scope="col">&gt;33.3ms</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+        <p class="table-note">蓝色小点 = 平均帧胜者；其余指标只列数值，不参与主胜负。尾帧赢两格不算翻案，平均帧 0 : 4 才是案底；Dango 拿尾帧当遮羞布，平均帧照样摆着。原版只作参考，不参与胜负；Vulkan 全功能标准样本取稳定后 504.4。</p>
+      </div>
+    </section>
+
+    <section id="extra" class="section">
+      <div class="wrap">
+        <div id="extra-card" class="extra-card reveal"></div>
+      </div>
+    </section>
+
+    <section id="reply" class="section section-alt reply-section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">04 / REPLY</p>
+            <h2>评论区反例：<br><span>3060 跑图，变量对不上。</span></h2>
+          </div>
+          <p class="section-lead">“R5 5600 + 3060、2K、FO 包、1.21.1、12 区块、60 分钟跑图，加 Muo 217.289，Dango 389.611。”数字记下了；但这组变量对不上，而且 Dango 389.611 连无 Muo 的 487.998 都没跑过——这组数据先给“优化好”判了刑。</p>
+        </div>
+
+        <div class="reply-grid reveal">
+          <article class="reply-card reply-their">
+            <span class="chip chip-dango">评论中的测试</span>
+            <h3>R5 5600 + RTX 3060 12G</h3>
+            <ul class="reply-facts">
+              <li>2K · FO 优化包 · 1.21.1 Fabric</li>
+              <li>12 区块 · 60 分钟自动跑图</li>
+              <li>无 Muo <b>487.998</b></li>
+              <li>加 Muo <b>217.289</b></li>
+              <li>Dango <b>389.611</b></li>
+            </ul>
+            <p>按评论原始数字：Dango 389.611 仍比无 Muo 的 487.998 低 <strong>20.2%</strong>。连不加 Muo 的基线都没跑过，这组数字先把“优化好”三个字拆了。</p>
+          </article>
+          <article class="reply-card reply-ours">
+            <span class="chip chip-mu">这页的实测</span>
+            <h3>i7-10750H + GTX 1650</h3>
+            <ul class="reply-facts">
+              <li>26.3 Fabric · 同机同日 · 30 秒 × 11 份</li>
+              <li>4 场景 × Mu / Dango / 原版参考</li>
+              <li>Vulkan HUD Mu <b>511.9</b> vs Dango <b>127.6</b></li>
+              <li>平均帧 4 个场景全收</li>
+              <li>原始 JSON / SHA-256 可复算</li>
+            </ul>
+            <p>机器、分辨率、整合包、MC 版本、时长、区块数全不一样；1.21.1 的 60 分钟跑图推翻不了 26.3 的 30 秒原始捕获。</p>
+          </article>
+        </div>
+
+        <div class="reply-points reveal">
+          <article><span>01</span><h3>少干活不叫优化</h3><p>Dango 没有 Automix、随身分轨、Skija GUI 这套，全功能不是同一档；Mu 32.41 MB，Dango 4.24 MB。轻装只跑 389.6，还输原版——少做功能，吹不成技术。</p></article>
+          <article><span>02</span><h3>“胡乱切歌”得拿日志说话</h3><p>性能表里没有“我感觉”这一列。切歌问题要拿复现步骤和日志；一句“胡乱切歌”不是性能论据，只是嘴仗。</p></article>
+          <article><span>03</span><h3>同条件再开表</h3><p>同 MC 版本、同整合包、同分辨率、同区块、同 HUD / 全功能配置，各交 30 秒原始 JSON；一边 60 分钟跑图、一边另一台机器的 30 秒表，属于混测。</p></article>
+        </div>
+
+        <div class="obit reveal">
+          <p class="section-kicker">CONDOLENCE · 赛博悼词</p>
+          <h3>很遗憾听到 Dango 的 Vulkan 只剩 124.0 FPS。</h3>
+          <div class="obit-copy">
+            <p>在这个充满荒诞和意外的世界里，帧数有时会以最离奇的方式给一个项目一记重击：MuoniumPlayer 全功能稳定后 <strong>504.4 FPS</strong>，Dango <strong>124.0 FPS</strong>，平均帧 <strong>4.07 倍</strong>；Vulkan 仅 HUD 也还有 <strong>511.9 对 127.6</strong>，<strong>4.01 倍</strong>。Dango 的 <strong>389.611</strong> 连评论区里无 Muo 的 <strong>487.998</strong> 都没跑过，1% Low <strong>79.7</strong> 的尾帧也一起进了抢救室。</p>
+            <p>此刻，任何“少了很多动画、Automix、随身分轨、Skija 所以优化好”都显得苍白。请相信，Dango 并非独自面对这场令人瞠目的意外：公开提交里那句“排版参考 MuoniumPlayer”会陪它走完；旧 UI 已经重写，124.0 还没重写。</p>
+            <p class="obit-sign">节哀。记得把 4.24 MB 的轻装也一起带上。</p>
+          </div>
+        </div>
+
+        <div class="shots-block reveal">
+          <div class="shots-head">
+            <div>
+              <p class="section-kicker">SCREENSHOT RECEIPTS · 截图对线</p>
+              <h3>对面把话写在截图里了。</h3>
+            </div>
+            <p>三张原图，逐条回；点图看原尺寸。</p>
+          </div>
+          <div class="shots-list">
+            <article class="shot-card">
+              <a class="shot-media" href="assets/screenshots/sorihiko-layout-reference.png" target="_blank" rel="noopener" aria-label="打开 Sorihiko 评论截图原图">
+                <img src="assets/screenshots/sorihiko-layout-reference.png" alt="Sorihiko 评论截图：承认参考 MuoniumPlayer 的排版，并称第一次提交起注释里就写了排版参考 MuoniumPlayer" width="1042" height="264" loading="lazy" decoding="async">
+              </a>
+              <div class="shot-body">
+                <div class="shot-meta"><span>01 / 作者自述</span><span>Dango 开发者评论</span></div>
+                <h4>“就参考了它的排版”</h4>
+                <p>Sorihiko 自己写的：B 站看到 MuoniumPlayer，参考了它的排版；第一次提交起，注释里就写“排版参考 MuoniumPlayer”；现在又承认旧版自己觉得丑、UI 已全部重写。</p>
+                <blockquote>“代码一行没复制”挡不住“排版参考过”。先参考、再重写，这页的参考记录反而更完整。</blockquote>
+              </div>
+            </article>
+            <article class="shot-card">
+              <a class="shot-media" href="assets/screenshots/comment-optimization-argument.png" target="_blank" rel="noopener" aria-label="打开评论区“优化烂就是优化烂”截图原图">
+                <img src="assets/screenshots/comment-optimization-argument.png" alt="评论区截图：有评论称优化烂就是优化烂，并提到追着咬和网盘赚钱" width="767" height="172" loading="lazy" decoding="async">
+              </a>
+              <div class="shot-body">
+                <div class="shot-meta"><span>02 / 评论区</span><span>“优化烂就是优化烂”</span></div>
+                <h4>“优化烂就是优化烂”？表不同意。</h4>
+                <p>原评论拿“优化烂”“追着咬”“网盘赚钱”说事；这页只看数：平均帧 4 : 0，Vulkan 全功能稳定后 504.4 对 124.0，4.07 倍；Vulkan 仅 HUD 511.9 对 127.6，4.01 倍。Dango 的 124.0 就在表里，“优化烂”先解释这个。</p>
+                <blockquote>原帖还有作者回击；这页不接骂战，只接帧数。</blockquote>
+              </div>
+            </article>
+            <article class="shot-card">
+              <a class="shot-media" href="assets/screenshots/comment-3060-run.png" target="_blank" rel="noopener" aria-label="打开 3060 跑图评论截图原图">
+                <img src="assets/screenshots/comment-3060-run.png" alt="评论区截图：R5 5600 加 RTX 3060、2K、FO 包、1.21.1、12 区块、60 分钟跑图，无 Muo 487.998，加 Muo 217.289，Dango 389.611" width="987" height="166" loading="lazy" decoding="async">
+              </a>
+              <div class="shot-body">
+                <div class="shot-meta"><span>03 / 3060 跑图</span><span>“少了很多动画，所以优化好”</span></div>
+                <h4>“少了很多动画，所以优化好”</h4>
+                <p>评论自己承认：少了动画、没有 Automix / 随身分轨 / Skija；R5 5600 + 3060、2K、FO 包、1.21.1、12 区块、60 分钟跑图，Dango 389.611，仍低于无 Muo 的 487.998（-20.2%）。</p>
+                <blockquote>轻装 389.6 连原版基线都没跑过；“胡乱切歌”要日志，不是性能数据。</blockquote>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="reply-copy reveal">
+          <div class="reply-copy-head">
+            <h3>可直接复制的回复</h3>
+            <button class="btn btn-copy" type="button" data-copy-reply>复制回复</button>
+          </div>
+          <pre id="reply-text"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="spot" class="section spot-section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">05 / SPOT THE DIFFERENCE</p>
+            <h2>找不同：<br><span>骨架一样，Dango 只换了层皮。</span></h2>
+          </div>
+          <p class="section-lead">左侧搜索与导航、欢迎标题、推荐歌单、五列卡片、底部播放条，一排排对上。Mu 的功能更多，Dango 多了一层蓝玻璃——这就是“找不同”的全部答案。</p>
+        </div>
+
+        <div class="spot-compare reveal">
+          <figure class="spot-shot spot-dango">
+            <div class="spot-head">
+              <div><span class="spot-label">DANGO MUSIC</span><strong>Dango</strong></div>
+              <span class="spot-chip">液态玻璃</span>
+            </div>
+            <div class="spot-frame">
+              <img src="assets/screenshots/dango-ui.png" alt="Dango Music 界面截图：蓝色液态玻璃风格，左侧栏、搜索框、欢迎标题、推荐歌单五列卡片和底部播放条" width="1920" height="1032" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span>“欢迎使用 Dango Music!”</span><span>推荐歌单 · 30</span></figcaption>
+          </figure>
+          <figure class="spot-shot spot-mu">
+            <div class="spot-head">
+              <div><span class="spot-label">MUONIUMPLAYER</span><strong>MuoniumPlayer</strong></div>
+              <span class="spot-chip">深色扁平</span>
+            </div>
+            <div class="spot-frame">
+              <img src="assets/screenshots/muonium-ui.png" alt="MuoniumPlayer 界面截图：深色扁平风格，左侧栏、搜索框、欢迎标题、推荐歌单五列卡片和底部播放条" width="1920" height="1032" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span>“欢迎来到 MuoniumPlayer!”</span><span>推荐歌单 · 240</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="spot-findings reveal">
+          <article><span>01</span><h3>同一套骨架</h3><p>左侧栏、搜索框、欢迎标题、推荐歌单、五列卡片、底部播放条，位置关系一一对应——连欢迎标题都懒得换位置。</p></article>
+          <article><span>02</span><h3>首页数字</h3><p>Dango 推荐歌单 30，MuoniumPlayer 240。版面一样，内容量只有 Mu 的八分之一。</p></article>
+          <article><span>03</span><h3>导航栏</h3><p>Dango 只有首页 / 排行榜 / 正在播放 / 一起听歌；Mu 还带音乐来源、SPlayer、电台、云盘、私人 FM、本地歌单。版式学得快，功能没跟上。</p></article>
+          <article><span>04</span><h3>表面功夫</h3><p>Mu 是深色扁平；Dango 换成蓝玻璃、圆角、阴影——骨架没换，只换了层皮。</p></article>
+        </div>
+
+        <div class="spot-record reveal">
+          <div class="spot-quote">
+            <p class="section-kicker">PUBLIC RECORD · 参考记录</p>
+            <blockquote>“内置网易云播放器界面（液态玻璃风格，<mark>排版参考 MuoniumPlayer</mark>）”</blockquote>
+            <p class="spot-source">Dango 初始提交 <code>8a194dc</code> · <code>MusicScreen.kt</code> L45 · 2026-10-14</p>
+            <blockquote class="spot-quote-small">“// 几乎铺满屏幕，和 MuoniumPlayer 一样”<span>同一文件 L444，1.7.3 已删除</span></blockquote>
+          </div>
+          <div class="spot-timeline">
+            <h3>公开提交时间线</h3>
+            <ol>
+              <li><time>2026.10.14</time><div><strong>初始提交</strong><span>L45 写明“排版参考 MuoniumPlayer”；L444 写“和 MuoniumPlayer 一样”</span></div></li>
+              <li><time>2026.11.04</time><div><strong>1.7.3</strong><span>删除 L444 对照注释</span></div></li>
+              <li><time>2026.12.05</time><div><strong>同日清理</strong><span>删除类注释；随后 1.8.0 移除 README 致谢</span></div></li>
+            </ol>
+            <details class="spot-evidence">
+              <summary>查看公开提交原始 diff 截图</summary>
+              <figure><img src="assets/evidence/dango-1e82730-diff.png" alt="Dango 提交 1e82730 的 diff 截图，红色框标出被删除的“几乎铺满屏幕，和 MuoniumPlayer 一样”" width="1809" height="764" loading="lazy"></figure>
+            </details>
+          </div>
+        </div>
+        <p class="spot-foot">素材：两张界面截图；公开提交的完整记录与原始截图见 <a href="README.md" target="_blank" rel="noopener">README</a>。“参考排版”是 Sorihiko 自述，截图已附；以上只做界面版式对照。</p>
+      </div>
+    </section>
+
+    <section id="pulse" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">06 / FRAME PULSE</p>
+            <h2>帧时间不会说谎：<span>Dango 的卡顿全写在线上。</span></h2>
+          </div>
+          <p class="section-lead">每 0.25 秒一个窗口。平均帧是成绩，帧时间是体检单；Dango 想洗，先把线上的尖刺解释掉。越低越好，16.7ms 是 60 FPS 的命线。</p>
+        </div>
+
+        <div class="chart-controls reveal">
+          <div class="control-row">
+            <span class="control-label">场景</span>
+            <div id="chart-scenario-tabs" class="tab-group" role="group" aria-label="选择图表场景"></div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">曲线</span>
+            <div id="chart-metric-tabs" class="tab-group" role="group" aria-label="选择帧时间口径"></div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">选手</span>
+            <div id="chart-series-toggles" class="series-toggles" role="group" aria-label="显示或隐藏曲线"></div>
+          </div>
+        </div>
+
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <div>
+              <span class="chart-title" id="chart-title">Vulkan / 仅 HUD</span>
+              <span class="chart-sub" id="chart-sub">0.25 秒窗口 · 平均帧时间 · 越低越好</span>
+            </div>
+            <span class="chart-badge" id="chart-badge">ms</span>
+          </div>
+          <div class="chart-scroll">
+            <div class="chart-stage" id="chart-stage">
+              <svg id="frame-chart" viewBox="0 0 1000 380" role="img" aria-labelledby="chart-title chart-desc"></svg>
+              <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+            </div>
+          </div>
+          <div id="chart-peaks" class="chart-peaks"></div>
+          <p id="chart-note" class="chart-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">07 / METHOD</p>
+            <h2>口径：<span>先把“作弊”两个字堵回去。</span></h2>
+          </div>
+          <p class="section-lead">原始 JSON 公开，公式写死，分组写死。复测欢迎，嘴测免谈。</p>
+        </div>
+        <div id="method-grid" class="method-grid reveal"></div>
+        <div class="method-callout reveal"><strong>一句话：</strong>Dango 四个场景平均帧全输，Vulkan 全功能稳定后 124.0 对 504.4、仅 HUD 127.6 对 511.9；评论区 60 分钟跑图变量不同组，不构成同条件结论。</div>
+      </div>
+    </section>
+
+    <section id="roast" class="section roast-section">
+      <div class="wrap roast-wrap">
+        <p class="section-kicker">08 / CLOSING</p>
+        <h2 class="roast-title reveal">4.07 倍。<br><span>这不是优化差距。</span></h2>
+        <p class="roast-lead reveal">这是 Dango 的 Vulkan 没进游戏。Mu 的全功能是 Automix + 随身分轨 + Skija 全套，Dango 一个都没有，这不是一个量级的对比。驱动、兼容、优化方向都可以聊；表在这里，原始 JSON 在这里：平均帧 0 : 4，Vulkan 全功能稳定后 124.0 对 504.4，Vulkan HUD 127.6 对 511.9。Dango 再吹“差不多”，先解释 4.07 倍差在哪；嘴硬不加帧，节哀。</p>
+        <div class="roast-actions reveal">
+          <button class="btn btn-primary btn-large" type="button" data-copy-report>复制完整战报</button>
+          <a class="btn btn-ghost btn-large" href="#matrix">回去看全矩阵</a>
+        </div>
+        <div class="verdict-stamp reveal" aria-hidden="true">
+          <span>帧差 · 2026-12-24</span>
+          <strong>MUONIUMPLAYER 胜</strong>
+          <small>平均帧 4 : 0 · Vulkan HUD 4.01× · 稳定后 4.07×</small>
+        </div>
+        <details class="report-details reveal">
+          <summary>展开战报文本（可直接复制）</summary>
+          <pre id="report-preview"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" alt="" width="30" height="30">
+        <div>
+          <strong>帧差</strong>
+          <span>数据不会骂人，4.07 倍会。</span>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>11 份 CapFrameX 捕获 · <span id="footer-frames">118,530</span> 帧 · 4 场景标准对照 · 稳定后 504.4 已计入</span>
+        <span><a href="README.md" target="_blank" rel="noopener">原始数据 / 复算说明 / 公开记录</a> · 数据生成于 <time id="generated-at">2026-12-24</time></span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/benchmarks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
