@@ -1,5 +1,8 @@
 # 帧差 · MuoniumPlayer vs Dango
 
+在线地址：<https://zihe114514.github.io/frame-diff/>  
+仓库：<https://github.com/zihe114514/frame-diff>
+
 性能对照静态单页，纯白简约科技风（无外部字体、无 CDN、无构建步骤），直接双击 `index.html` 打开；`file://` 可完整运行。
 
 ## 页面结构（精简版）
