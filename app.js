@@ -744,9 +744,10 @@
   let lastSfxAt = 0;
   let pendingSectionSfx = null;
   let ambientContext = null;
-  const BGM_TRACK = 'assets/sounds/music.mp3';
+  const BGM_TRACKS = ['assets/sounds/music.mp3', 'assets/sounds/music2.mp3'];
   const BGM_VOLUME = 0.28;
   let bgmAudio = null;
+  let bgmTrackIndex = -1;
 
   function getAmbientContext() {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -762,24 +763,50 @@
 
   function ensureBgmAudio() {
     if (!bgmAudio) {
-      bgmAudio = new Audio(BGM_TRACK);
+      bgmAudio = new Audio();
       bgmAudio.preload = 'auto';
-      bgmAudio.loop = true;
+      bgmAudio.loop = false;
       bgmAudio.volume = BGM_VOLUME;
+      bgmAudio.addEventListener('ended', () => {
+        if (sfxEnabled && audioUnlocked) playNextBgm();
+      });
     }
     return bgmAudio;
   }
 
-  function startAmbient() {
+  function playNextBgm() {
     if (!sfxEnabled || !audioUnlocked) return;
+    const candidates = BGM_TRACKS.map((_, index) => index).filter((index) => index !== bgmTrackIndex);
+    const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
+    if (nextIndex === undefined) return;
+    bgmTrackIndex = nextIndex;
     const audio = ensureBgmAudio();
-    if (!audio.paused) return;
+    audio.src = BGM_TRACKS[nextIndex];
     try {
+      audio.currentTime = 0;
       audio.volume = BGM_VOLUME;
       const promise = audio.play();
       if (promise && typeof promise.catch === 'function') promise.catch(() => {});
     } catch (error) {
       // 音频设备不可用时静默降级
+    }
+  }
+
+  function startAmbient() {
+    if (!sfxEnabled || !audioUnlocked) return;
+    const audio = ensureBgmAudio();
+    if (bgmTrackIndex < 0 || audio.ended) {
+      playNextBgm();
+      return;
+    }
+    if (audio.paused) {
+      try {
+        audio.volume = BGM_VOLUME;
+        const promise = audio.play();
+        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+      } catch (error) {
+        // 音频设备不可用时静默降级
+      }
     }
   }
 
@@ -938,7 +965,11 @@
     pendingSectionSfx = sfxEnabled ? 'wow' : null;
     updateSoundUi();
     for (const name of Object.keys(SFX)) getSfxAudio(name);
-    ensureBgmAudio().load();
+    const bgm = ensureBgmAudio();
+    if (!bgm.src) {
+      bgm.src = BGM_TRACKS[0];
+      bgm.load();
+    }
 
     const toggle = $('#sound-toggle');
     if (toggle) {
