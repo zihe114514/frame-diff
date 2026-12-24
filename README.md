@@ -58,6 +58,7 @@ node scripts/analyze-captures.mjs
 - `sorihiko-layout-reference.png`：Sorihiko 评论，承认 B 站看到 MuoniumPlayer 并参考排版；从第一次提交起注释就写“排版参考 MuoniumPlayer”；旧 UI 已全部重写。
 - `comment-optimization-argument.png`：评论区“优化烂就是优化烂 / 追着咬 / 网盘赚钱”原图。
 - `comment-3060-run.png`：R5 5600 + RTX 3060 跑图原图（无 Muo 487.998，加 Muo 217.289，Dango 389.611；与早期截图 217.689 数字略有差异，以原图为准）。
+- `comment-deleted-copy-accusation.jpg`：已删除的“天气风向标”评论留档——称“抄袭圈米大王，不赞助就是半血模组”；作者回复赞助只有高速下载一项功能并反问“请问我抄袭了谁呢？”。
 
 公开提交记录：
 

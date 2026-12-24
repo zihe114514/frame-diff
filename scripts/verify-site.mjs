@@ -143,7 +143,8 @@ try {
       hasCommentReply: text.includes('四、评论区反例'),
       hasSize: text.includes('三、体量 / 技术栈'),
       hasStableStandard: text.includes('504.4'),
-      hasBannedLegal: /法院|法律|代码同一性|抄袭/.test(text),
+      hasLawsuitLanguage: /法院|法律|代码同一性/.test(text),
+      hasDeletedComment: text.includes('删评留档'),
     };
   })()`);
   console.log('REPORT_CHECK', JSON.stringify(reportCheck));
@@ -174,7 +175,7 @@ try {
 
   for (const [name, selector] of [
     ['top', '#top'], ['verdict', '#verdict'], ['size-strip', '#size-strip'], ['feature-gap', '.feature-gap'], ['duel', '#duel'],
-    ['matrix', '#matrix'], ['extra', '#extra'], ['reply', '#reply'], ['obit', '.obit'], ['shots', '.shots-block'], ['spot', '#spot'], ['spot-record', '.spot-record'], ['pulse', '#pulse'],
+    ['matrix', '#matrix'], ['extra', '#extra'], ['reply', '#reply'], ['obit', '.obit'], ['shots', '.shots-block'], ['shot-4', '.shot-card:nth-child(4)'], ['spot', '#spot'], ['spot-record', '.spot-record'], ['pulse', '#pulse'],
     ['method', '#method'], ['roast', '#roast'],
   ]) {
     await cdp.scrollTo(selector);
