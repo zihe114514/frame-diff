@@ -3156,6 +3156,139 @@ button {
   }
 }
 
+/* ---------- Comeback / deleted-comment rebuttal ---------- */
+
+.comeback {
+  margin-bottom: 14px;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.comeback-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 22px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.comeback-head h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(24px, 2.8vw, 36px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.comeback-head > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.comeback-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.comeback-shots a {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.comeback-shots a:hover {
+  border-color: var(--blue-line);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.12);
+}
+
+.comeback-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.comeback-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.comeback-points article {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.comeback-points span {
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.comeback-points h4 {
+  margin: 5px 0 6px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.comeback-points p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.comeback-finish {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--blue);
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+@media (max-width: 980px) {
+  .comeback-head {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .comeback-points {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .comeback {
+    padding: 18px 16px;
+  }
+
+  .comeback-shots {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Screenshot receipts ---------- */
 
 .shots-block {

@@ -59,6 +59,8 @@ node scripts/analyze-captures.mjs
 - `comment-optimization-argument.png`：评论区“优化烂就是优化烂 / 追着咬 / 网盘赚钱”原图。
 - `comment-3060-run.png`：R5 5600 + RTX 3060 跑图原图（无 Muo 487.998，加 Muo 217.289，Dango 389.611；与早期截图 217.689 数字略有差异，以原图为准）。
 - `comment-deleted-copy-accusation.jpg`：已删除的“天气风向标”评论留档——称“抄袭圈米大王，不赞助就是半血模组”；作者回复赞助只有高速下载一项功能并反问“请问我抄袭了谁呢？”。
+- `comment-weathervane-replies.jpg`：删评后的回复链截图——追问删评与“抄袭”，含作者与多名网友的原始回复。
+- `comment-weathervane-bloated.jpg`：天气风向标“这个，那个臃肿的不行”及“今天你删评论了吗”“这又不是我的模组”等回复截图。
 
 公开提交记录：
 

@@ -124,6 +124,7 @@ try {
     methodCards: document.querySelectorAll('#method-grid .method-card').length,
     spotImages: document.querySelectorAll('.spot-frame img').length,
     receiptImages: document.querySelectorAll('.shot-card img').length,
+    comebackImages: document.querySelectorAll('.comeback-shots img').length,
     featureGap: Boolean(document.querySelector('.feature-gap')),
     soundToggle: Boolean(document.querySelector('#sound-toggle')),
     sfxButtons: document.querySelectorAll('.sfx-btn').length,
@@ -175,7 +176,7 @@ try {
 
   for (const [name, selector] of [
     ['top', '#top'], ['verdict', '#verdict'], ['size-strip', '#size-strip'], ['feature-gap', '.feature-gap'], ['duel', '#duel'],
-    ['matrix', '#matrix'], ['extra', '#extra'], ['reply', '#reply'], ['obit', '.obit'], ['shots', '.shots-block'], ['shot-4', '.shot-card:nth-child(4)'], ['spot', '#spot'], ['spot-record', '.spot-record'], ['pulse', '#pulse'],
+    ['matrix', '#matrix'], ['extra', '#extra'], ['reply', '#reply'], ['obit', '.obit'], ['shots', '.shots-block'], ['shot-4', '.shot-card:nth-child(4)'], ['comeback', '.comeback'], ['spot', '#spot'], ['spot-record', '.spot-record'], ['pulse', '#pulse'],
     ['method', '#method'], ['roast', '#roast'],
   ]) {
     await cdp.scrollTo(selector);
@@ -244,6 +245,8 @@ try {
   await cdp.screenshot('mobile-obit');
   await cdp.scrollTo('.shots-block');
   await cdp.screenshot('mobile-shots');
+  await cdp.scrollTo('.comeback');
+  await cdp.screenshot('mobile-comeback');
   await cdp.scrollTo('#spot');
   await cdp.screenshot('mobile-spot');
   await cdp.scrollTo('#method');
